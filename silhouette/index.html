@@ -25,6 +25,22 @@
     <link rel="stylesheet" href="./assets/consumer-entry.css?v=20261014-3">
     <script defer src="./assets/consumer-entry.js?v=20261014-3"></script>
     <script src="./assets/translation-observer-guard.js?v=20260817-performance-v2"></script>
+    <script>
+      // Keep withdrawn legacy articles out even when an older blog bundle is cached.
+      try {
+        const key = "silhouette-blog-posts-v1";
+        const withdrawn = new Set(["silhouette-ligereza", "silhouette-atelier", "silhouette-pedido"]);
+        const withdrawnSlugs = new Set([
+          "ligereza-y-precision-en-la-seleccion-silhouette",
+          "atelier-next-como-construir-una-propuesta-diferenciada",
+          "preparar-un-pedido-profesional-silhouette",
+        ]);
+        const saved = JSON.parse(localStorage.getItem(key) || "null");
+        localStorage.setItem(key, JSON.stringify(Array.isArray(saved)
+          ? saved.filter((post) => post && !withdrawn.has(post.id) && !withdrawnSlugs.has(post.slug))
+          : []));
+      } catch { /* The blog also works when browser storage is unavailable. */ }
+    </script>
     <script>document.write('<script src="./blog/published-posts.js?cb=' + Date.now() + '"><\/script>');</script>
     <script defer src="./assets/blog-canonical-links.js?v=20261013-seo"></script>
     <script src="./assets/local-blog-preview.js"></script>

@@ -1,1 +1,76 @@
-const t="silhouette-blog-posts-v1",n=new Set(["P","H2","H3","STRONG","B","EM","I","UL","OL","LI","A","BLOCKQUOTE","TABLE","THEAD","TBODY","TR","TH","TD","BR"]),s=[{id:"silhouette-ligereza",slug:"ligereza-y-precision-en-la-seleccion-silhouette",title:"Ligereza y precisión en la selección Silhouette",excerpt:"Cómo trasladar la ingeniería, el confort y la identidad visual de la marca a una recomendación clara en el punto de venta.",content:"<p>Silhouette construye su propuesta alrededor de la ligereza, la precisión y una experiencia de uso depurada. Para el profesional óptico, estos atributos permiten articular una recomendación basada en comodidad, proporción y lenguaje personal.</p><h2>Una selección que comienza en el cliente</h2><p>La forma, el ajuste y el color deben leerse de manera conjunta. Organizar el surtido por necesidades reales facilita la presentación y ayuda al equipo de venta a explicar las diferencias entre cada familia.</p><blockquote>Roraima Mexico acompaña la selección profesional y confirma disponibilidad antes de formalizar el pedido.</blockquote>",image:"https://storage.googleapis.com/msgsndr/fHXK54ukeNMjxEcZtyDv/media/6945a49eaca6ab96b1989c1f.jpg",status:"published",createdAt:"2026-07-20T10:00:00.000Z",updatedAt:"2026-07-20T10:00:00.000Z"},{id:"silhouette-atelier",slug:"atelier-next-como-construir-una-propuesta-diferenciada",title:"Atelier Next: cómo construir una propuesta diferenciada",excerpt:"Una lectura profesional de la colección para ópticas que buscan una presentación precisa, contemporánea y reconocible.",content:"<p>Atelier Next permite incorporar un nivel adicional de detalle dentro de la propuesta Silhouette. El valor comercial aparece cuando la colección se presenta con contexto, sin separar el diseño del ajuste y la experiencia de uso.</p><h2>Curaduría antes que acumulación</h2><p>Una selección compacta puede resultar más clara que una exhibición extensa. El objetivo es construir relaciones entre formas, colores y perfiles de cliente para que cada referencia tenga una función.</p>",image:"https://storage.googleapis.com/msgsndr/fHXK54ukeNMjxEcZtyDv/media/6945a7569a634fded82237ed.jpg",status:"published",createdAt:"2026-07-13T10:00:00.000Z",updatedAt:"2026-07-13T10:00:00.000Z"},{id:"silhouette-pedido",slug:"preparar-un-pedido-profesional-silhouette",title:"Preparar un pedido profesional Silhouette",excerpt:"Pasos para combinar modelos, colores y cantidades, completar los datos de la óptica y descargar una selección en PDF.",content:"<p>El pedido profesional reúne referencias y cantidades en un solo espacio. Desde el catálogo o la ficha de producto se pueden añadir unidades sin interrumpir la exploración.</p><h2>Cincuenta piezas por marca</h2><p>La selección Silhouette requiere un mínimo mayorista de 50 piezas. Una vez completados los datos de la empresa, el sistema prepara un PDF para revisión de Roraima Mexico.</p>",image:"https://storage.googleapis.com/msgsndr/fHXK54ukeNMjxEcZtyDv/media/69459b570190af0129f59304.jpg",status:"published",createdAt:"2026-07-06T10:00:00.000Z",updatedAt:"2026-07-06T10:00:00.000Z"}];function p(e){const o=new DOMParser().parseFromString(`<div>${e||""}</div>`,"text/html").body.firstElementChild;return Array.from(o.querySelectorAll("*")).forEach(a=>{if(!n.has(a.tagName)){a.replaceWith(...Array.from(a.childNodes));return}Array.from(a.attributes).forEach(r=>{a.tagName==="A"&&r.name==="href"&&/^(https?:|mailto:)/i.test(r.value)||a.removeAttribute(r.name)}),a.tagName==="A"&&(a.setAttribute("target","_blank"),a.setAttribute("rel","noopener noreferrer"))}),o.innerHTML}function d(e){return e.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,90)}function l(){let e;try{e=JSON.parse(localStorage.getItem(t)||"null")}catch{localStorage.removeItem(t)}if(!Array.isArray(e)){e=s.map(a=>({...a}));localStorage.setItem(t,JSON.stringify(e))}const o=window.__silhouetteLocalPreview,i=Array.isArray(window.__silhouettePublishedPosts)?window.__silhouettePublishedPosts:[],c=o?[o,...i]:i;return [...c,...e.filter(a=>!c.some(r=>r.id===a.id))]}function u(e){localStorage.setItem(t,JSON.stringify(e)),window.dispatchEvent(new CustomEvent("silhouette:blogchange"))}function m(){return l().filter(e=>e.status==="published").sort((e,i)=>new Date(i.createdAt).getTime()-new Date(e.createdAt).getTime())}export{d as a,m as p,l as r,p as s,u as w};
+const storageKey = "silhouette-blog-posts-v1";
+const allowedTags = new Set([
+  "P", "H2", "H3", "STRONG", "B", "EM", "I", "UL", "OL", "LI", "A",
+  "BLOCKQUOTE", "TABLE", "THEAD", "TBODY", "TR", "TH", "TD", "BR",
+]);
+
+// These three legacy publications were withdrawn from the public blog.
+// Filter saved copies too: earlier visits seeded them into localStorage.
+const withdrawnIds = new Set([
+  "silhouette-ligereza",
+  "silhouette-atelier",
+  "silhouette-pedido",
+]);
+const withdrawnSlugs = new Set([
+  "ligereza-y-precision-en-la-seleccion-silhouette",
+  "atelier-next-como-construir-una-propuesta-diferenciada",
+  "preparar-un-pedido-profesional-silhouette",
+]);
+
+function isAvailable(post) {
+  return post && !withdrawnIds.has(post.id) && !withdrawnSlugs.has(post.slug);
+}
+
+function sanitizeHtml(value) {
+  const root = new DOMParser().parseFromString(`<div>${value || ""}</div>`, "text/html").body.firstElementChild;
+  Array.from(root.querySelectorAll("*")).forEach((element) => {
+    if (!allowedTags.has(element.tagName)) {
+      element.replaceWith(...Array.from(element.childNodes));
+      return;
+    }
+    Array.from(element.attributes).forEach((attribute) => {
+      if (element.tagName !== "A" || attribute.name !== "href" || !/^(https?:|mailto:)/i.test(attribute.value)) {
+        element.removeAttribute(attribute.name);
+      }
+    });
+    if (element.tagName === "A") {
+      element.setAttribute("target", "_blank");
+      element.setAttribute("rel", "noopener noreferrer");
+    }
+  });
+  return root.innerHTML;
+}
+
+function slugify(value) {
+  return value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 90);
+}
+
+function readPosts() {
+  let stored;
+  try {
+    stored = JSON.parse(localStorage.getItem(storageKey) || "null");
+  } catch {
+    localStorage.removeItem(storageKey);
+  }
+  if (!Array.isArray(stored)) {
+    stored = [];
+    localStorage.setItem(storageKey, JSON.stringify(stored));
+  }
+  const preview = window.__silhouetteLocalPreview;
+  const published = Array.isArray(window.__silhouettePublishedPosts) ? window.__silhouettePublishedPosts : [];
+  const canonical = [...(preview ? [preview] : []), ...published].filter(isAvailable);
+  return [...canonical, ...stored.filter((post) => isAvailable(post) && !canonical.some((entry) => entry.id === post.id))];
+}
+
+function writePosts(posts) {
+  localStorage.setItem(storageKey, JSON.stringify(posts.filter(isAvailable)));
+  window.dispatchEvent(new CustomEvent("silhouette:blogchange"));
+}
+
+function publishedPosts() {
+  return readPosts().filter((post) => post.status === "published")
+    .sort((first, second) => new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime());
+}
+
+export { slugify as a, publishedPosts as p, readPosts as r, sanitizeHtml as s, writePosts as w };
